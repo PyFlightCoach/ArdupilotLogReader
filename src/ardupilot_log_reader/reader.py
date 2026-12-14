@@ -36,8 +36,11 @@ class Ardupilot:
     source: Literal["bin_file", "web_compressed", "web_array", "web_legacy"]
 
     def __getattr__(self, name):
-        if name in self.dfs:
-            return self.dfs[name]
+        # self.__dict__, not self.dfs: while unpickling (or copying) dfs is not
+        # set yet, and self.dfs would call __getattr__ again without end
+        dfs = self.__dict__.get("dfs", {})
+        if name in dfs:
+            return dfs[name]
         raise AttributeError(f"No such attribute: {name}")
 
     @staticmethod

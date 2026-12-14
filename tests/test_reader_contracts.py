@@ -129,3 +129,14 @@ def test_gps_milliseconds_have_one_conversion_independent_of_sample_rate(gps_ste
     }})
     assert log.ATT.timestamp.tolist() == [first_gps - 1, first_gps, first_gps + 1]
     assert log.GPS.timestamp.iloc[0] == first_gps
+
+
+def test_pickle_and_copy_round_trip():
+    """__getattr__ must not recurse while unpickling or copying, before dfs is set."""
+    import pickle
+
+    ap = Ardupilot("x.bin", {"ATT": pd.DataFrame({"Roll": [1.0, 2.0]})}, "bin_file")
+    for out in (pickle.loads(pickle.dumps(ap)), copy.deepcopy(ap)):
+        assert out.ATT.Roll.tolist() == [1.0, 2.0]
+        with pytest.raises(AttributeError):
+            out.GPS
